@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API 测试</title>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>API 测试页面</h1>
+    <button onclick="testAPI()">测试API</button>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        const api = axios.create({
+            baseURL: API_BASE_URL,
+            timeout: 10000,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const contactAPI = {
+            getAllContacts() {
+                return api.get('/contacts');
+            },
+            addContact(contactData) {
+                return api.post('/contacts', contactData);
+            },
+            updateContact(contactId, contactData) {
+                return api.put(`/contacts/${contactId}`, contactData);
+            },
+            deleteContact(contactId) {
+                return api.delete(`/contacts/${contactId}`);
+            },
+            getContactById(contactId) {
+                return api.get(`/contacts/${contactId}`);
+            }
+        };
+
+        async function testAPI() {
+            try {
+                console.log('测试获取联系人...');
+                const response = await contactAPI.getAllContacts();
+                console.log('API响应:', response.data);
+                alert('API测试成功！检查控制台查看结果');
+            } catch (error) {
+                console.error('API测试失败:', error);
+                alert('API测试失败！请确保后端服务正在运行');
+            }
+        }
+    </script>
+</body>
+</html>

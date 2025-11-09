@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通讯录管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        #app {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .header h1 {
+            color: #343a40;
+            margin-bottom: 10px;
+        }
+
+        .add-contact-form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #545b62;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .contacts-list {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .contacts-list h3 {
+            margin-bottom: 20px;
+            color: #343a40;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-1px);
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-info h4 {
+            margin: 0 0 8px 0;
+            color: #212529;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .contact-info p {
+            margin: 4px 0;
+            color: #6c757d;
+        }
+
+        .contact-notes {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #17a2b8;
+        }
+
+        .contact-notes p {
+            margin: 0;
+            color: #495057;
+            font-style: italic;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .btn-edit {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-edit:hover:not(:disabled) {
+            background: #218838;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: #c82333;
+        }
+
+        .loading, .no-contacts {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .message.success {
+            background: #28a745;
+        }
+
+        .message.error {
+            background: #dc3545;
+        }
+
+        .message.info {
+            background: #17a2b8;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .filter-controls {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .category-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-filter label {
+            font-weight: bold;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .quick-categories {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 6px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            background: white;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .category-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .category-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #6c757d;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .notes-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #17a2b8;
+            border-radius: 50%;
+            vertical-align: middle;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .category-family {
+            background: #e83e8c;
+        }
+
+        .category-friend {
+            background: #20c997;
+        }
+
+        .category-colleague {
+            background: #fd7e14;
+        }
+
+        .category-classmate {
+            background: #6f42c1;
+        }
+
+        .category-client {
+            background: #6610f2;
+        }
+
+        .category-other {
+            background: #6c757d;
+        }
+
+        .category-uncategorized {
+            background: #adb5bd;
+        }
+
+        .search-results-info {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #e7f3ff;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+
+        .debug-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .contact-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .contact-actions {
+                align-self: flex-end;
+                margin-left: 0;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .category-filter {
+                width: 100%;
+            }
+            
+            .filter-select {
+                flex: 1;
+            }
+            
+            .quick-categories {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <h1>通讯录管理系统</h1>
+        </div>
+
+        <!-- 添加联系人表单 -->
+        <div class="add-contact-form">
+            <h3>{{ editingContact ? '编辑联系人: ' + editingContact.name : '添加新联系人' }}</h3>
+            <form @submit.prevent="submitContact">
+                <div class="form-group">
+                    <label>姓名 *</label>
+                    <input 
+                        v-model="formData.name" 
+                        type="text" 
+                        required 
+                        placeholder="请输入姓名"
+                        :disabled="loading"
+                    >
+                </div>
+                <div class="form-group">
+                    <label>电话 *</label>
+                    <input 
+                        v-model="formData.phone" 
+                        type="tel" 
+                        required 
+                        placeholder="请输入电话号码"
+                        :disabled="loading"
+                    >
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input 
+                        v-model="formData.email" 
+                        type="email" 
+                        placeholder="请输入邮箱地址"
+                        :disabled="loading"
+                    >
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <input 
+                        v-model="formData.address" 
+                        type="text" 
+                        placeholder="请输入联系地址"
+                        :disabled="loading"
+                    >
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select v-model="formData.category" :disabled="loading" class="form-select">
+                        <option value="未分类">未分类</option>
+                        <option value="家人">家人</option>
+                        <option value="朋友">朋友</option>
+                        <option value="同事">同事</option>
+                        <option value="同学">同学</option>
+                        <option value="客户">客户</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注信息</label>
+                    <textarea 
+                        v-model="formData.notes" 
+                        placeholder="请输入联系人的备注信息（如关系、特点、重要事项等）"
+                        :disabled="loading"
+                        rows="3"
+                    ></textarea>
+                </div>
+                
+                <!-- 调试信息 -->
+                <div v-if="editingContact" class="debug-info">
+                    <strong>调试信息:</strong><br>
+                    编辑联系人ID: {{ editingContact.id }}<br>
+                    表单数据: {{ JSON.stringify(formData) }}
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" :disabled="loading">
+                        {{ loading ? '处理中...' : (editingContact ? '更新联系人' : '添加联系人') }}
+                    </button>
+                    <button 
+                        v-if="editingContact" 
+                        type="button" 
+                        @click="cancelEdit" 
+                        class="btn btn-secondary"
+                        :disabled="loading"
+                    >
+                        取消编辑
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 联系人列表 -->
+        <div class="contacts-list">
+            <div class="stats">
+                <span>总计: {{ contacts.length }} 个联系人</span>
+                <span v-if="filteredContacts.length !== contacts.length">
+                    显示: {{ filteredContacts.length }} 个
+                </span>
+                <span>有备注: {{ contactsWithNotesCount }} 个</span>
+                <span>分类: {{ getCategoryStats }}</span>
+            </div>
+
+            <div class="search-box">
+                <input 
+                    v-model="searchQuery"
+                    type="text" 
+                    placeholder="🔍 搜索联系人（姓名、电话、邮箱、备注、分类）"
+                    @input="onSearchInput"
+                >
+            </div>
+
+            <div class="filter-controls">
+                <div class="category-filter">
+                    <label>分类筛选:</label>
+                    <select v-model="selectedCategory" @change="filterContacts" class="filter-select">
+                        <option value="全部">全部</option>
+                        <option v-for="category in categories" :value="category">{{ category }}</option>
+                    </select>
+                </div>
+                
+                <div class="quick-categories">
+                    <button 
+                        v-for="category in categories" 
+                        :key="category"
+                        :class="['category-btn', { active: quickCategory === category }]"
+                        @click="setQuickCategory(category)"
+                    >
+                        {{ category }}
+                    </button>
+                    <button 
+                        class="category-btn" 
+                        :class="{ active: quickCategory === '全部' }"
+                        @click="setQuickCategory('全部')"
+                    >
+                        全部
+                    </button>
+                </div>
+            </div>
+
+            <div v-if="searchQuery || selectedCategory !== '全部'" class="search-results-info">
+                <strong>搜索结果:</strong> 
+                <span v-if="searchQuery">包含 "{{ searchQuery }}" </span>
+                <span v-if="searchQuery && selectedCategory !== '全部'">且 </span>
+                <span v-if="selectedCategory !== '全部'">分类为 "{{ selectedCategory }}" </span>
+                <span>的联系人 ({{ filteredContacts.length }} 个)</span>
+            </div>
+
+            <div v-if="loading" class="loading">
+                <div class="spinner"></div>
+                <div>加载中...</div>
+            </div>
+            <div v-else-if="filteredContacts.length === 0" class="no-contacts">
+                {{ searchQuery || selectedCategory !== '全部' ? '未找到匹配的联系人' : '暂无联系人，请添加第一个联系人' }}
+            </div>
+            <div v-else class="contact-items">
+                <div 
+                    v-for="contact in filteredContacts" 
+                    :key="contact.id" 
+                    class="contact-item"
+                >
+                    <div class="contact-info">
+                        <h4>
+                            {{ contact.name }}
+                            <span class="category-tag" :class="getCategoryClass(contact.category)">
+                                {{ contact.category }}
+                            </span>
+                            <span v-if="contact.notes" class="notes-indicator" title="有备注"></span>
+                        </h4>
+                        <p>📞 {{ contact.phone }}</p>
+                        <p v-if="contact.email">📧 {{ contact.email }}</p>
+                        <p v-if="contact.address">📍 {{ contact.address }}</p>
+                        <div v-if="contact.notes" class="contact-notes">
+                            <p>💡 {{ contact.notes }}</p>
+                        </div>
+                    </div>
+                    <div class="contact-actions">
+                        <button @click="editContact(contact)" class="btn-edit" :disabled="loading">
+                            编辑
+                        </button>
+                        <button @click="deleteContact(contact)" class="btn-delete" :disabled="loading">
+                            删除
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 消息提示 -->
+        <div v-if="showMessage" :class="['message', messageType]" @click="showMessage = false">
+            {{ messageText }}
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script>
+        const { createApp } = Vue;
+
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        createApp({
+            data() {
+                return {
+                    contacts: [],
+                    filteredContacts: [],
+                    formData: {
+                        name: '',
+                        phone: '',
+                        email: '',
+                        address: '',
+                        notes: '',
+                        category: '未分类'
+                    },
+                    editingContact: null,
+                    loading: false,
+                    showMessage: false,
+                    messageText: '',
+                    messageType: 'success',
+                    searchQuery: '',
+                    categories: ['未分类', '家人', '朋友', '同事', '同学', '客户', '其他'],
+                    selectedCategory: '全部',
+                    quickCategory: '全部',
+                    searchTimeout: null
+                }
+            },
+            computed: {
+                // 计算有备注的联系人数量
+                contactsWithNotesCount() {
+                    return this.contacts.filter(contact => contact.notes && contact.notes.trim()).length;
+                },
+                // 计算分类统计
+                getCategoryStats() {
+                    const stats = {};
+                    this.contacts.forEach(contact => {
+                        stats[contact.category] = (stats[contact.category] || 0) + 1;
+                    });
+                    return Object.entries(stats).map(([cat, count]) => `${cat}:${count}`).join(' ');
+                }
+            },
+            watch: {
+                selectedCategory() {
+                    this.filterContacts();
+                },
+                quickCategory() {
+                    this.selectedCategory = this.quickCategory;
+                    this.filterContacts();
+                }
+            },
+            async mounted() {
+                await this.loadContacts();
+            },
+            methods: {
+                async loadContacts() {
+                    this.loading = true;
+                    try {
+                        const response = await axios.get(`${API_BASE_URL}/contacts`);
+                        if (response.data.success) {
+                            this.contacts = response.data.data;
+                            this.filteredContacts = this.contacts;
+                            this.showMessage = true;
+                            this.messageText = `成功加载 ${this.contacts.length} 个联系人`;
+                            this.messageType = 'success';
+                            console.log('✅ 联系人加载成功:', this.contacts);
+                        } else {
+                            throw new Error(response.data.message);
+                        }
+                    } catch (error) {
+                        console.error('❌ 加载联系人失败:', error);
+                        this.showMessage = true;
+                        this.messageText = '加载联系人失败，请检查后端服务';
+                        this.messageType = 'error';
+                    } finally {
+                        this.loading = false;
+                        setTimeout(() => {
+                            this.showMessage = false;
+                        }, 3000);
+                    }
+                },
+
+                onSearchInput() {
+                    clearTimeout(this.searchTimeout);
+                    this.searchTimeout = setTimeout(() => {
+                        this.filterContacts();
+                    }, 300);
+                },
+
+                filterContacts() {
+                    let filtered = this.contacts;
+                    
+                    if (this.selectedCategory !== '全部') {
+                        filtered = filtered.filter(contact => contact.category === this.selectedCategory);
+                    }
+                    
+                    if (this.searchQuery.trim()) {
+                        const query = this.searchQuery.toLowerCase();
+                        filtered = filtered.filter(contact => 
+                            contact.name.toLowerCase().includes(query) ||
+                            contact.phone.includes(query) ||
+                            (contact.email && contact.email.toLowerCase().includes(query)) ||
+                            (contact.notes && contact.notes.toLowerCase().includes(query)) ||
+                            (contact.category && contact.category.toLowerCase().includes(query))
+                        );
+                    }
+                    
+                    this.filteredContacts = filtered;
+                },
+
+                setQuickCategory(category) {
+                    this.quickCategory = category;
+                },
+
+                async submitContact() {
+                    // 前端验证
+                    if (!this.formData.name.trim() || !this.formData.phone.trim()) {
+                        this.showMessage = true;
+                        this.messageText = '姓名和电话为必填项';
+                        this.messageType = 'error';
+                        setTimeout(() => {
+                            this.showMessage = false;
+                        }, 3000);
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        let response;
+                        
+                        if (this.editingContact) {
+                            console.log('🔄 开始更新联系人:', {
+                                id: this.editingContact.id,
+                                formData: this.formData
+                            });
+                            
+                            response = await axios.put(
+                                `${API_BASE_URL}/contacts/${this.editingContact.id}`, 
+                                this.formData
+                            );
+                            
+                            console.log('📨 更新响应:', response.data);
+                            
+                            if (response.data.success) {
+                                // 正确更新本地数据
+                                const updatedContact = response.data.data;
+                                const index = this.contacts.findIndex(c => c.id === this.editingContact.id);
+                                
+                                if (index !== -1) {
+                                    // 使用Vue的响应式更新方法
+                                    this.contacts.splice(index, 1, updatedContact);
+                                    console.log('✅ 本地数据更新成功，新数据:', updatedContact);
+                                }
+                                
+                                this.showMessage = true;
+                                this.messageText = response.data.message;
+                                this.messageType = 'success';
+                                this.resetForm();
+                                
+                                // 重新筛选以确保显示正确
+                                this.filterContacts();
+                            } else {
+                                throw new Error(response.data.message);
+                            }
+                        } else {
+                            // 添加联系人逻辑
+                            response = await axios.post(
+                                `${API_BASE_URL}/contacts`, 
+                                this.formData
+                            );
+
+                            if (response.data.success) {
+                                this.contacts.unshift(response.data.data);
+                                this.showMessage = true;
+                                this.messageText = response.data.message;
+                                this.messageType = 'success';
+                                this.resetForm();
+                                this.filterContacts();
+                            } else {
+                                throw new Error(response.data.message);
+                            }
+                        }
+                    } catch (error) {
+                        console.error('❌ 操作失败:', error);
+                        this.showMessage = true;
+                        this.messageText = error.response?.data?.message || '操作失败，请重试';
+                        this.messageType = 'error';
+                    } finally {
+                        this.loading = false;
+                        setTimeout(() => {
+                            this.showMessage = false;
+                        }, 3000);
+                    }
+                },
+
+                editContact(contact) {
+                    console.log('✏️ 开始编辑联系人:', contact);
+                    this.editingContact = contact;
+                    // 确保表单数据完全复制，包括空值处理
+                    this.formData = {
+                        name: contact.name || '',
+                        phone: contact.phone || '',
+                        email: contact.email || '',
+                        address: contact.address || '',
+                        notes: contact.notes || '',
+                        category: contact.category || '未分类'
+                    };
+                    console.log('📝 表单数据已填充:', this.formData);
+                    
+                    // 滚动到表单区域
+                    document.querySelector('.add-contact-form').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                },
+
+                cancelEdit() {
+                    console.log('❌ 取消编辑');
+                    this.editingContact = null;
+                    this.resetForm();
+                },
+
+                async deleteContact(contact) {
+                    if (!confirm(`确定要删除联系人 "${contact.name}" 吗？此操作不可撤销。`)) {
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        const response = await axios.delete(
+                            `${API_BASE_URL}/contacts/${contact.id}`
+                        );
+
+                        if (response.data.success) {
+                            this.contacts = this.contacts.filter(c => c.id !== contact.id);
+                            this.filterContacts();
+                            this.showMessage = true;
+                            this.messageText = response.data.message;
+                            this.messageType = 'success';
+                        } else {
+                            throw new Error(response.data.message);
+                        }
+                    } catch (error) {
+                        console.error('删除失败:', error);
+                        this.showMessage = true;
+                        this.messageText = error.response?.data?.message || '删除失败，请重试';
+                        this.messageType = 'error';
+                    } finally {
+                        this.loading = false;
+                        setTimeout(() => {
+                            this.showMessage = false;
+                        }, 3000);
+                    }
+                },
+
+                resetForm() {
+                    this.formData = {
+                        name: '',
+                        phone: '',
+                        email: '',
+                        address: '',
+                        notes: '',
+                        category: '未分类'
+                    };
+                    this.editingContact = null;
+                    console.log('🔄 表单已重置');
+                },
+
+                getCategoryClass(category) {
+                    const classMap = {
+                        '家人': 'category-family',
+                        '朋友': 'category-friend',
+                        '同事': 'category-colleague',
+                        '同学': 'category-classmate',
+                        '客户': 'category-client',
+                        '其他': 'category-other',
+                        '未分类': 'category-uncategorized'
+                    };
+                    return classMap[category] || 'category-uncategorized';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
