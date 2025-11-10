@@ -1,0 +1,6 @@
+.git
+.gitignore
+*.md
+deploy_frontend.sh
+.DS_Store
+
